@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Academy of Innovation — Sprint Catalog</title>
+<style>
+  :root{
+    --ink:#14171A; --char:#2B3338; --steel:#5C666C; --grey:#6E7479;
+    --line:#E4E2DC; --bg:#F4F3EF; --card:#ffffff;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;}
+  .serif{font-family:Georgia,"Times New Roman",serif;}
+  header{background:linear-gradient(135deg,#1B1F22,#0C0E10);color:#fff;padding:34px 28px 26px;}
+  header .kicker{letter-spacing:.28em;text-transform:uppercase;font-size:12px;color:#A7ADB1;font-weight:700;}
+  header h1{font-family:Georgia,serif;font-size:34px;margin:6px 0 6px;font-weight:600;letter-spacing:.01em;}
+  header h1 em{color:#fff;font-style:normal;font-weight:300;}
+  header p{margin:0;color:#C3C8CB;font-size:15px;max-width:680px;}
+  .wrap{max-width:1180px;margin:0 auto;padding:0 22px;}
+  .controls{position:sticky;top:0;z-index:20;background:rgba(244,243,239,.96);backdrop-filter:blur(6px);
+    border-bottom:1px solid var(--line);padding:14px 0;margin-bottom:20px;}
+  .controls .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;}
+  .chip{border:1px solid var(--line);background:#fff;color:var(--char);padding:7px 14px;border-radius:6px;
+    font-size:13px;font-weight:600;cursor:pointer;transition:.15s;}
+  .chip:hover{border-color:var(--ink);}
+  .chip.active{background:var(--ink);color:#fff;border-color:var(--ink);}
+  select,input[type=search]{font:inherit;font-size:13px;padding:7px 12px;border:1px solid var(--line);
+    border-radius:6px;background:#fff;color:var(--ink);}
+  input[type=search]{min-width:200px;flex:1;max-width:320px;}
+  .count{margin:0 0 14px;color:var(--grey);font-size:13px;font-weight:600;letter-spacing:.02em;}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:18px;padding-bottom:40px;}
+  .card{position:relative;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:20px 20px 18px;
+    cursor:pointer;overflow:hidden;transition:.18s;display:flex;flex-direction:column;min-height:215px;}
+  .card:hover{transform:translateY(-3px);box-shadow:0 12px 28px rgba(20,23,26,.14);border-color:#C9C7C0;}
+  .card .num{position:absolute;top:-14px;right:6px;font-family:Georgia,serif;font-size:78px;font-weight:700;
+    color:rgba(20,23,26,.05);line-height:1;}
+  .tags{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;}
+  .tag{font-size:10.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:3px 8px;border-radius:4px;}
+  .t-flagship{background:#14171A;color:#fff;}
+  .t-lab{background:#E6E4DD;color:#2B3338;}
+  .t-software{background:#DEE1E2;color:#2B3338;}
+  .t-ag{background:#E2E5DF;color:#2B3338;}
+  .t-band{background:#EEECE6;color:#5C666C;border:1px solid #E4E2DC;}
+  .card h3{font-family:Georgia,serif;font-size:21px;margin:2px 0 3px;color:var(--ink);font-weight:600;}
+  .card .sector{font-size:12.5px;color:var(--grey);font-style:italic;margin-bottom:10px;}
+  .card .dq{font-size:13.5px;color:var(--char);line-height:1.5;margin-top:auto;}
+  .card .open{margin-top:12px;font-size:12px;font-weight:700;color:var(--ink);letter-spacing:.03em;}
+  /* modal */
+  .overlay{position:fixed;inset:0;background:rgba(12,14,16,.6);display:none;align-items:flex-start;
+    justify-content:center;z-index:50;padding:40px 18px;overflow-y:auto;}
+  .overlay.show{display:flex;}
+  .modal{background:#fff;max-width:720px;width:100%;border-radius:12px;overflow:hidden;
+    box-shadow:0 24px 60px rgba(0,0,0,.34);}
+  .modal .top{background:linear-gradient(135deg,#1B1F22,#0C0E10);color:#fff;padding:24px 28px;position:relative;}
+  .modal .top .num{position:absolute;top:6px;right:18px;font-family:Georgia,serif;font-size:64px;font-weight:700;color:rgba(255,255,255,.09);}
+  .modal .top h2{font-family:Georgia,serif;font-size:28px;margin:6px 0 4px;font-weight:600;}
+  .modal .top h2 em{color:#fff;font-style:normal;font-weight:300;}
+  .modal .top .sector{color:#C3C8CB;font-size:14px;font-style:italic;}
+  .modal .body{padding:24px 28px 28px;}
+  .modal h4{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--steel);margin:20px 0 8px;font-weight:700;}
+  .modal h4:first-child{margin-top:0;}
+  .modal p{margin:0 0 10px;font-size:15px;line-height:1.6;color:var(--char);}
+  .dqbox{background:#F3F2EE;border-left:3px solid var(--ink);padding:12px 16px;border-radius:0 6px 6px 0;
+    font-family:Georgia,serif;font-style:italic;font-size:16px;color:var(--ink);}
+  .roles li{margin-bottom:7px;font-size:14px;line-height:1.5;}
+  .roles b{color:var(--ink);}
+  .meta{display:flex;flex-wrap:wrap;gap:10px;margin-top:6px;}
+  .pill{background:#EFEDE7;border-radius:6px;padding:6px 11px;font-size:12.5px;color:var(--grey);}
+  .pill b{color:var(--ink);}
+  .close{position:absolute;top:14px;left:16px;background:rgba(255,255,255,.16);border:none;color:#fff;
+    width:30px;height:30px;border-radius:50%;font-size:17px;cursor:pointer;line-height:1;}
+  .close:hover{background:rgba(255,255,255,.3);}
+  footer{padding:26px 22px 50px;text-align:center;color:var(--grey);font-size:12.5px;}
+  @media(max-width:520px){header h1{font-size:26px}.grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="kicker">Academy of Innovation</div>
+    <h1 class="serif">Sprint <em>Catalog</em></h1>
+    <p>Thirty ways to learn by doing. Each sprint is six weeks of designing, building, and defending real work with a team. Browse them, see what each one looks like, and find the one you want to build.</p>
+  </div>
+</header>
+
+<div class="controls">
+  <div class="wrap">
+    <div class="row" id="themeRow">
+      <span class="chip active" data-theme="all">All sprints</span>
+      <span class="chip" data-theme="flagship">Flagship Seven</span>
+      <span class="chip" data-theme="lab">Lab-based</span>
+      <span class="chip" data-theme="software">Software &amp; AI</span>
+      <span class="chip" data-theme="ag">Hydroponics &amp; Ag</span>
+      <select id="bandSel" title="Filter by grade band">
+        <option value="all">All grade bands</option>
+        <option value="ms">Best for Middle School (6–8)</option>
+        <option value="hs">Best for High School (9–12)</option>
+      </select>
+      <input type="search" id="search" placeholder="Search sprints…">
+    </div>
+  </div>
+</div>
+
+<div class="wrap">
+  <p class="count" id="count"></p>
+  <div class="grid" id="grid"></div>
+</div>
+
+<div class="overlay" id="overlay">
+  <div class="modal" id="modal"></div>
+</div>
+
+<footer class="wrap">
+  Academy of Innovation · Houston County School District · These sprints are working drafts — talk to your sprint lead about what's running this cycle.
+</footer>
+
+<script>
+const SPRINTS = [
+ // ---------- FLAGSHIP SEVEN ----------
+ {num:"01",title:"Line of Sight",cat:"flagship",band:"6–12",bandCat:"both",sector:"Drones — defense, aerospace & public safety",
+  dq:"How do autonomous and remotely-operated flight systems extend human capability — and where are their limits?",
+  looks:"You start on a crash-tolerant trainer drone and earn your way up to autonomous and GPS-camera flight. Middle schoolers invent a drone-services company and pitch it; high schoolers take a real constraint from a partner — a search pattern, a perimeter scan, a delivery route — and prototype a response, capturing real aerial video as evidence. A working drone operator kicks it off; generals from Robins sit on the defense panel.",
+  roles:["<b>Mission Lead</b> — flight plan, the partner challenge, defense prep","<b>Pilot</b> — earned-access flight operations and capture","<b>Sensor/Electronics Lead</b> — landing-pad lighting, sensor work, LIA2 agent (HS)","<b>Docs Lead</b> — flight log, the story, digital portfolio"],
+  credit:"Engineering & Technology; Computer Science; AFJROTC Aerospace / Aviation (CTAE)."},
+ {num:"02",title:"Living Systems",cat:"flagship",band:"6–12",bandCat:"both",sector:"Hydroponics — ag-tech, sustainability & supply  ·  Flagship",
+  dq:"How do you keep a living system productive enough that real people depend on it?",
+  looks:"Ten towers are already producing when you walk in. A chef sets a real order and a food bank sets a real need, and your teams keep the system delivering. The emotional peak is the first harvest delivery to the chef. High schoolers pitch a data-driven improvement from real sensor data; middle schoolers build and run a farmers-market stand.",
+  roles:["<b>Grow Ops Lead</b> — planting, monitoring, harvest, the chef relationship","<b>Sensor/Data Lead</b> — micro:bits, dashboard, LIA2 integration (HS)","<b>Fabrication Lead</b> — sensor housings, net pots, packaging","<b>Documentation/Business Lead</b> — iteration records, food-bank relationship, portfolio"],
+  credit:"Agriculture; Horticulture/Plant Science; Food Science; Engineering."},
+ {num:"03",title:"By Design",cat:"flagship",band:"6–12",bandCat:"both",sector:"Maker / entrepreneur — design for a real client",
+  dq:"Who is this for, and how do you know you've solved their problem?",
+  looks:"You pick a real brief from a menu — a downtown business, a nonprofit, even building the housing for the program's own AI hardware. You meet the client, prototype, take their feedback at a midpoint review, then deliver the finished work to them in person. Two students in the same cycle can earn different credits because they took different briefs.",
+  roles:["<b>Project Lead</b> — the client, the brief, timeline, delivery","<b>Design/Prototype Lead</b> — concepts, sketches, CAD","<b>Build Lead</b> — fabrication and iteration","<b>Client/Docs Lead</b> — client communication, iteration log, portfolio"],
+  credit:"Business/Marketing; Graphic Design; Engineering; Computer Science."},
+ {num:"04",title:"Play Tested",cat:"flagship",band:"6–12",bandCat:"both",sector:"Game design — entertainment, learning or training",
+  dq:"Who is this game for, and how do you know they enjoy playing it?",
+  looks:"You design a game in Scratch for a real player — for fun, for learning, or for training — then put it in front of that actual audience and watch what happens. The playtest is the whole point. After a successful defense you cut a sticker on the laser and place it on the classroom arcade cabinet yourself. The cabinet grows every year.",
+  roles:["<b>Lead Designer</b> — player, concept, design decisions","<b>Build/Code Lead</b> — the Scratch build and gameplay loop","<b>Art/Sticker Lead</b> — assets and the cabinet sticker","<b>Playtest/Docs Lead</b> — the playtest report and portfolio"],
+  credit:"Computer Science (Programming, Games, Apps & Society); Graphic Design."},
+ {num:"05",title:"In Their Hands",cat:"flagship",band:"6–12",bandCat:"both",sector:"Sensory toy — empathy-driven design for a named child  ·  Highest ethical weight",
+  dq:"What does this specific child need, and how do you know your design serves them?",
+  looks:"You're matched with a real child who has sensory needs. You visit, observe, and build a profile — then design and prototype a tool just for them, test it with them, and refine. The handoff is witnessed and private, for the child and you, not for marketing. The defense is about your design reasoning and honesty, not whether the toy 'worked' in six weeks.",
+  roles:["<b>Project Lead</b> — the match, the visits, defense prep","<b>Design/Fabrication Lead</b> — concepts and the build","<b>Electronics/Materials Lead</b> — components, soft materials, safety","<b>Observation/Docs Lead</b> — child profile, iteration log, portfolio"],
+  credit:"Engineering; Education/Child Development; Psychology; Design."},
+ {num:"06",title:"Public Record",cat:"flagship",band:"6–12",bandCat:"both",sector:"History markers — civic-facing accumulating installation",
+  dq:"What's the one thing about this place that's worth telling — and to whom?",
+  looks:"You research a real downtown site, produce either a narrated piece or a recorded interview, and design a 3D-printed marker with a QR code that goes permanently into downtown Perry or Warner Robins. You learn real interview ethics — consent, the right to review. By 2030 there are 30+ markers, each authored by a named student. You sign yours.",
+  roles:["<b>Researcher (Lead)</b> — the site, the sources, the story","<b>Audio/Media Lead</b> — recording and editing","<b>Marker Design Lead</b> — CAD, QR, durable print","<b>Docs Lead</b> — ethics, sourcing, portfolio (often a solo sprint)"],
+  credit:"Audio-Video Technology & Film; Graphic Design; Journalism; History (reinforcement)."},
+ {num:"07",title:"In the Loop",cat:"flagship",band:"6–12",bandCat:"both",sector:"AI literacy, fluency & agency (LIA2)",
+  dq:"Where did AI help, where did you override it, and how did you verify it?",
+  looks:"You build a real AI-powered artifact — an agent, an assistant, an app, a tool — and then defend your judgment: where the AI helped, where you overrode it, how you checked it was right. LIA2, the agent students build, runs quietly through every other sprint as the agency tier; In the Loop is where it takes center stage.",
+  roles:["<b>Project Lead</b> — the problem, the user, the build plan","<b>Build Lead</b> — the AI artifact itself","<b>Verification/Audit Lead</b> — testing, override and verification log","<b>Docs Lead</b> — the judgment story and portfolio"],
+  credit:"Computer Science Principles; Programming, Games, Apps & Society."},
+];
+// 23 new candidates injected below
+const NEW = [{"num": "C01", "title": "Cut & Dried", "cat": "lab", "band": "6–12", "bandCat": "both", "sector": "Small-batch manufacturing / product line", "dq": "Can a student team run a real small-batch production line — design, cut, finish, and ship a product a paying customer actually wants?", "looks": "Students take a real order (booster-club tumblers, a downtown shop's signage line, a coaster run) and run it end to end on the xTool laser - designing a repeatable jig so piece #10 matches piece #1, tracking yield and reject rates, and shipping to spec. High schoolers add unit costing and a break-even plan. You'll be among the first to really put the laser to work.", "roles": ["<b>Production Lead</b> — owns the order, spec sheet, deadline, customer hand-off.", "<b>Jig & Fabrication Lead</b> — builds the repeatable jig, runs the laser, owns QC.", "<b>Cost & Materials Lead</b> — tracks unit cost, yield, material use; pricing/break-even (HS).", "<b>Brand & Docs Lead</b> — packaging, branding, and the digital portfolio."], "credit": "Graphic Design & Production; Manufacturing pathway intro course; Engineering Concepts."}, {"num": "C02", "title": "Tight Tolerance", "cat": "lab", "band": "6–12 · best for HS", "bandCat": "hs", "sector": "Precision machining / advanced manufacturing", "dq": "When a part has to fit, how close is close enough - and can you machine to a real spec instead of eyeballing it?", "looks": "Students learn measurement and CAD/CAM, then cut a real fixture or replacement part to a dimensioned drawing on the CNC routers, verifying it against an inspection log. The kind of precision work that earns real credibility with a Robins maintenance or machine-shop panel.", "roles": ["<b>Project Lead</b> — drawing interpretation, timeline, partner contact, defense prep.", "<b>CAD/CAM Lead</b> — models the part, generates toolpaths, runs the CNC.", "<b>Inspection/QC Lead</b> — measures to tolerance, owns the inspection log.", "<b>Docs Lead</b> — setup sheets, process documentation, digital portfolio."], "credit": "Engineering Applications; Robotics and Automated Systems; Manufacturing/CNC pathway course."}, {"num": "C03", "title": "Follow the Line", "cat": "lab", "band": "6–12", "bandCat": "both", "sector": "Robotics & industrial automation", "dq": "How do machines sense and move through a space on their own - and how do you make automation reliable enough to trust?", "looks": "Students calibrate the line-following robot fleet and design a 'warehouse' automation course tuned for reliability; high schoolers add the robotic arm for a pick-and-place station and an LIA2 agent for run logging. The whole 30-robot fleet and the arm, working at once.", "roles": ["<b>Project Lead</b> — challenge plan, reliability target, defense prep.", "<b>Robotics/Build Lead</b> — assembly, calibration, the robotic-arm station.", "<b>Code/Agent Lead</b> — control logic, run logging, LIA2 agent (HS).", "<b>Test & Docs Lead</b> — reliability testing, data, digital portfolio."], "credit": "Robotics and Automated Systems; Foundations of Electronics; Computer Science Principles for the agent/logging layer."}, {"num": "C04", "title": "Open Circuit", "cat": "lab", "band": "6–12", "bandCat": "both", "sector": "Wearable & assistive electronics", "dq": "What everyday problem could a small, smart circuit solve for one real person?", "looks": "Students design a wearable or assistive device - a reminder buzzer, a step counter, a UV alert, a feedback fidget - build and code it on micro:bit, give it a 3D-printed or sewn enclosure, then test it with the real person it's for.", "roles": ["<b>Project Lead</b> — user need, timeline, user-test coordination.", "<b>Circuit/Build Lead</b> — wiring, soldering, enclosure fabrication.", "<b>Code Lead</b> — micro:bit programming and device logic.", "<b>Docs Lead</b> — iteration log, user-test report, digital portfolio."], "credit": "Foundations of Electronics; Engineering Concepts; Computer Science Principles."}, {"num": "C05", "title": "Cold Open", "cat": "lab", "band": "6–12", "bandCat": "both", "sector": "Live broadcast & studio production", "dq": "Can a student crew produce a real, repeatable live broadcast that an audience actually tunes in for?", "looks": "Students build a recurring show - school news, a community spotlight, an event livestream - with a rundown, on-air roles, OBS scenes, lighting and audio, then go live for a real audience.", "roles": ["<b>Producer (Lead)</b> — rundown, schedule, talent, the go-live call.", "<b>Technical Director</b> — switching, OBS scenes, audio/lighting.", "<b>Graphics/Brand Lead</b> — lower-thirds, titles, show package.", "<b>Story/Docs Lead</b> — segment scripts, archive, digital portfolio."], "credit": "Audio and Video Technology and Film; Journalism 1; Graphic Design & Production for the graphics package."}, {"num": "C06", "title": "On the Record", "cat": "lab", "band": "6–12", "bandCat": "both", "sector": "Podcasting & audio journalism", "dq": "Whose story in this community isn't being told - and can you tell it well enough that strangers want to listen?", "looks": "Students pitch a subject, learn real interview ethics and consent, record, then cut a polished episode from a pile of raw tape (a great four minutes is edited from forty-five), and publish it.", "roles": ["<b>Producer (Lead)</b> — subject, schedule, consent/ethics, publish.", "<b>Interview Lead</b> — questions and conducting the interview.", "<b>Audio/Edit Lead</b> — recording and editing the cut.", "<b>Docs Lead</b> — show notes, sourcing, digital portfolio."], "credit": "Audio and Video Technology and Film; Journalism 1."}, {"num": "C07", "title": "Wear It", "cat": "lab", "band": "6–12", "bandCat": "both", "sector": "Apparel & branded-merchandise venture", "dq": "Can you build a small apparel brand people would actually pay to wear - from design to a finished, sellable run?", "looks": "Students design a brand and product line for a real customer - a team, a club, a nonprofit - run a production batch on the Cricut and heat press, and (high school) model the unit economics and run a real or simulated sale.", "roles": ["<b>Brand/Project Lead</b> — customer, brand direction, deadline, proof approval.", "<b>Production Lead</b> — Cricut/press, batch production, QC.", "<b>Business Lead</b> — pricing, break-even, the sale (HS).", "<b>Docs Lead</b> — packaging, the story, digital portfolio."], "credit": "Marketing and Entrepreneurship; Graphic Design & Production; Introduction to Business & Technology."}, {"num": "C08", "title": "Span", "cat": "lab", "band": "6–12 · best for MS", "bandCat": "ms", "sector": "Structural & civil engineering", "dq": "How much load can your design carry before it fails - and can you predict the failure before it happens?", "looks": "Students study load paths and truss design, build structures and load-test them to failure, and iterate on a predict-then-test cycle. High schoolers add calculated load analysis and 3D-printed connectors. A great on-ramp for middle schoolers.", "roles": ["<b>Project Lead</b> — constraint, budget, defense prep.", "<b>Structural Build Lead</b> — construction and connectors.", "<b>Test/Data Lead</b> — load testing and failure analysis.", "<b>Docs Lead</b> — engineering notebook, digital portfolio."], "credit": "MS: Invention and Innovation / Gr 7, Exploring Engineering and Technology / Gr 6. HS: Engineering Concepts."}, {"num": "C09", "title": "Drop Test", "cat": "lab", "band": "6–12 · best for MS", "bandCat": "ms", "sector": "Kinetic & mechanical engineering (physics of motion)", "dq": "Can you engineer a path that turns potential energy into a ride that's thrilling, safe, and finishes every single time?", "looks": "Students design and build a roller-coaster or marble-run path to a goal - max airtime, slowest safe descent, must include a loop - iterating on every spot where it stalls or flies off. High schoolers instrument runs with timing gates and analyze the energy.", "roles": ["<b>Project Lead</b> — goal, constraint, defense prep.", "<b>Build Lead</b> — track/coaster construction and fixes.", "<b>Test/Data Lead</b> — timing gates and energy data (HS).", "<b>Docs Lead</b> — iteration log, digital portfolio."], "credit": "MS: Exploring Engineering and Technology / Gr 6, Invention and Innovation / Gr 7. HS: Engineering Concepts with the sensor/data layer."}, {"num": "C10", "title": "Eyes Up", "cat": "lab", "band": "6–12 · best for HS", "bandCat": "hs", "sector": "Aerial mapping, survey & imaging", "dq": "What can you learn about a place from above that you can't see from the ground - and can you turn it into a usable map or report?", "looks": "Students plan a flight, capture imagery on a grid, and stitch a map (or a before/after) to answer a partner's real question - acreage, drainage, a roof's condition, crop stress. The drone fleet, used for real-world mapping.", "roles": ["<b>Mission Lead</b> — flight plan, partner question, airspace/safety.", "<b>Pilot</b> — flight operations and capture.", "<b>Mapping/Data Lead</b> — stitching, analysis, the deliverable map.", "<b>Docs Lead</b> — report, limitations write-up, digital portfolio."], "credit": "Fundamentals of Aerospace; Engineering Concepts; Computer Science Principles for the data/mapping workflow. GIS/Geospatial pathway course."}, {"num": "C11", "title": "Second Life", "cat": "lab", "band": "6–12", "bandCat": "both", "sector": "Repair, reverse-engineering & circular making", "dq": "When something breaks and the part is no longer made, can you reverse-engineer it and bring the whole thing back to life?", "looks": "A real broken item arrives; students diagnose the failure, reverse-engineer the missing part to a model, fabricate it on the printers or CNC, fit-test it, and return the working item to its owner. Keeping good things out of the landfill.", "roles": ["<b>Project Lead</b> — intake, diagnosis, return hand-off.", "<b>Reverse-Engineering Lead</b> — measurement and CAD model.", "<b>Fabrication Lead</b> — printing/machining and fit-testing.", "<b>Docs Lead</b> — restoration log, digital portfolio."], "credit": "Engineering Applications; Foundations of Engineering and Technology; Manufacturing pathway course."}, {"num": "C12", "title": "Set Piece", "cat": "lab", "band": "6–12", "bandCat": "both", "sector": "Scenic, prop & exhibit fabrication (arts + engineering)", "dq": "How do you build something that has to look right from the audience and survive being used over and over?", "looks": "Students fabricate props, signage, and scenic pieces for a real production - school or community theatre, a district event, a museum or library exhibit - then install and hand it off. Where art and engineering meet.", "roles": ["<b>Project Lead</b> — client brief, deadline, install.", "<b>Fabrication Lead</b> — laser/print/vinyl build.", "<b>Structure/Safety Lead</b> — load-bearing pieces and rigging safety.", "<b>Docs Lead</b> — design choices, build log, digital portfolio."], "credit": "MS: Theatre Arts / Gr 6, Visual Art / Gr 6. HS: Visual Arts/Applied Design 1; Graphic Design & Production; Engineering Concepts for structural pieces."}, {"num": "C13", "title": "Other Worlds", "cat": "software", "band": "6–12 · best for HS", "bandCat": "hs", "sector": "VR / immersive experience design", "dq": "What experience is better in VR than in real life - and can you build one a first-timer can actually use?", "looks": "Students design and build an immersive experience for a real audience - a campus tour, a skills trainer, a historical reconstruction - then put it on a first-time user and refine it for comfort and clarity. Built on the Meta Quest headsets.", "roles": ["<b>Project Lead</b> — audience, purpose, user-test coordination.", "<b>Experience/3D Lead</b> — environment and assets.", "<b>Interaction/Code Lead</b> — interactions and comfort.", "<b>Docs Lead</b> — design doc, user-test results, digital portfolio."], "credit": "Programming, Games, Apps and Society; Computer Science Principles; Digital Design for the UX/3D assets."}, {"num": "C14", "title": "Signal", "cat": "software", "band": "6–12", "bandCat": "both", "sector": "Web development for a real client", "dq": "Does this organization's website actually help the people it's for - and can you ship one that does?", "looks": "A real client - a nonprofit, a club, a small business, a district team - defines their goals and users; students build a responsive, accessible site, review it with the client, and launch it with handoff docs.", "roles": ["<b>Project Lead</b> — client, goals, scope, launch.", "<b>Front-End/Build Lead</b> — build and responsiveness.", "<b>Content/UX Lead</b> — content, accessibility, navigation.", "<b>Docs Lead</b> — handoff docs, digital portfolio."], "credit": "Web Design; Computer Science Principles; Digital Design."}, {"num": "C15", "title": "Above the Fold", "cat": "software", "band": "6–12 · best for HS", "bandCat": "hs", "sector": "UX / digital product design", "dq": "Why do people give up on an app or a form - and can you redesign one so they don't?", "looks": "Students usability-test a clunky real tool - a district form, a partner's signup flow - map where people give up, build a polished interactive prototype of the fix, then prove the improvement with real users. A portfolio-grade case study.", "roles": ["<b>Project Lead</b> — target tool, stakeholder, timeline.", "<b>UX Research Lead</b> — usability testing and pain-point mapping.", "<b>Design/Prototype Lead</b> — wireframes and hi-fi prototype.", "<b>Docs Lead</b> — case study, digital portfolio."], "credit": "Digital Design; Computer Science Principles; Web Design."}, {"num": "C16", "title": "By the Numbers", "cat": "software", "band": "6–12", "bandCat": "both", "sector": "Data analysis & dashboards", "dq": "What is a real dataset actually telling us - and can you make a decision-maker see it in ten seconds?", "looks": "Students take a real dataset - maybe the Living Systems sensor stream - clean it, analyze it, and build a dashboard that answers a partner's question in ten seconds, then present the finding and a recommendation.", "roles": ["<b>Project Lead</b> — the question, the partner, the recommendation.", "<b>Data/Cleaning Lead</b> — profiling, cleaning, analysis.", "<b>Viz/Dashboard Lead</b> — charts and dashboard design.", "<b>Docs Lead</b> — methodology write-up, digital portfolio."], "credit": "Computer Science Principles; a Data Science/Analytics pathway course; Programming, Games, Apps and Society if coded in Python/JS."}, {"num": "C17", "title": "Plain Language", "cat": "software", "band": "6–12 · best for HS", "bandCat": "hs", "sector": "AI for accessibility & access", "dq": "Who gets left out when information is hard to reach - and can you build an AI-powered tool that lets them in?", "looks": "Students build an AI-powered accessibility tool - captioning, translation, plain-language rewriting, alt-text - then try hard to break it: where does it fail or mislead? Every override and check gets documented. Tech that lets more people in.", "roles": ["<b>Project Lead</b> — access barrier, served user, ethics gate.", "<b>Build Lead</b> — the AI tool/workflow.", "<b>Audit/Test Lead</b> — adversarial testing and verification log.", "<b>Docs Lead</b> — ethics + override log, digital portfolio."], "credit": "Computer Science Principles; Programming, Games, Apps and Society; AP Computer Science for heavier builds."}, {"num": "C18", "title": "Ship It", "cat": "software", "band": "6–12 · best for HS", "bandCat": "hs", "sector": "Full software product lifecycle (app dev)", "dq": "Can you take an app from an idea someone actually has to a working v1 that a real user runs?", "looks": "A real person needs an app; students write the user stories, build the core features with version control, test, deploy a working v1, and hand it off. The most advanced coding sprint - for students ready to ship real software.", "roles": ["<b>Project Lead / PM</b> — user stories, scope, requester contact.", "<b>Build Lead</b> — core feature implementation, version control.", "<b>QA/Test Lead</b> — testing and security review.", "<b>Docs Lead</b> — README, roadmap, digital portfolio."], "credit": "AP Computer Science; Programming, Games, Apps and Society; Computer Science Principles."}, {"num": "C19", "title": "Pitch Perfect", "cat": "software", "band": "6–12", "bandCat": "both", "sector": "Marketing & social-media campaign", "dq": "Can you make people care about a real cause or product - and prove the campaign actually moved them?", "looks": "A real client sets a goal and an audience; students build a campaign strategy and content calendar, produce the creative, run the campaign (or a controlled pilot), and report what actually moved the needle.", "roles": ["<b>Strategy Lead</b> — goal, audience, campaign plan.", "<b>Creative Lead</b> — graphics, video, copy.", "<b>Channel/Analytics Lead</b> — scheduling, posting, metrics.", "<b>Docs Lead</b> — budget, results report, digital portfolio."], "credit": "Marketing and Entrepreneurship; Introduction to Business & Technology; Graphic Design & Production for the creative."}, {"num": "C20", "title": "Frame by Frame", "cat": "software", "band": "6–12", "bandCat": "both", "sector": "Animation & motion graphics", "dq": "Can you make something move in a way that makes an audience feel exactly what you intended?", "looks": "Students storyboard and build an animation for a real purpose - an explainer for a partner, a title sequence, a PSA for a nonprofit - then deliver it. Assets that other sprints reuse.", "roles": ["<b>Project Lead</b> — purpose, client, deadline.", "<b>Storyboard/Art Lead</b> — boards and style frames.", "<b>Animation Lead</b> — timing, motion, sound.", "<b>Docs Lead</b> — process book, IP/licensing, digital portfolio."], "credit": "Art/Graphics 1; Digital Design; Visual Arts/Applied Design 1; Audio and Video Technology and Film for motion-graphics-in-video."}, {"num": "C21", "title": "Root Cause", "cat": "ag", "band": "6–12", "bandCat": "both", "sector": "Plant science R&D / controlled experimentation", "dq": "Change one thing about how a plant grows - can you prove it actually mattered?", "looks": "Students design a controlled experiment on the towers - changing one thing, like nutrient ratio, pH, light hours, or crop variety, against a control - collect data on a schedule, and decide whether the difference is real or just noise. 'No effect' is a real finding.", "roles": ["<b>Research Lead</b> — hypothesis, experimental design, defense prep.", "<b>Grow Ops Lead</b> — planting, controlled conditions, harvest.", "<b>Data Lead</b> — measurement schedule, analysis, charts.", "<b>Docs Lead</b> — research report, digital portfolio."], "credit": "General Horticulture and Plant Science; Basic Agriculture Science; Computer Science Principles for the data analysis."}, {"num": "C22", "title": "Grow Smart", "cat": "ag", "band": "6–12 · best for HS", "bandCat": "hs", "sector": "Ag-tech automation & monitoring (IoT)", "dq": "Can you make a growing system watch and care for itself - and trust it enough to leave it overnight?", "looks": "Students build a sensor-and-alert system for the towers with the Smart Agriculture kits - pH, EC, temperature, water level - push the readings to a live dashboard, and (high school) add an agent that flags anomalies. A growing system that watches itself.", "roles": ["<b>Project Lead</b> — monitoring plan, reliability target.", "<b>Sensor/Build Lead</b> — sensors, housings, wiring near water.", "<b>Code/Dashboard Lead</b> — thresholds, alerts, dashboard, anomaly agent (HS).", "<b>Docs Lead</b> — reliability test report, digital portfolio."], "credit": "Foundations of Electronics; Computer Science Principles; Engineering Concepts; Robotics and Automated Systems for the automation layer."}, {"num": "C23", "title": "Shelf Life", "cat": "ag", "band": "6–12", "bandCat": "both", "sector": "Food science & post-harvest / value-added products", "dq": "The lettuce is harvested - now what keeps it good, makes it safe, and turns it into something people will buy or eat?", "looks": "Students take the harvest into food safety and product development - packaged greens, a microgreen line, a value-added product - run a shelf-life study, write a food-safety plan, and hand it off to the chef or food bank. Closing the farm-to-table loop.", "roles": ["<b>Project Lead</b> — product choice, customer, food-safety plan.", "<b>Production Lead</b> — harvest handling, packaging, the batch.", "<b>Food-Safety/Test Lead</b> — HACCP plan and shelf-life study.", "<b>Docs Lead</b> — labeling, the story, digital portfolio."], "credit": "Food Science; Food, Nutrition and Wellness; Basic Agriculture Science."}];
+NEW.forEach(s=>SPRINTS.push(s));
+
+const grid=document.getElementById('grid'), countEl=document.getElementById('count');
+const overlay=document.getElementById('overlay'), modal=document.getElementById('modal');
+let theme='all', band='all', q='';
+const tagClass={flagship:'t-flagship',lab:'t-lab',software:'t-software',ag:'t-ag'};
+const tagLabel={flagship:'Flagship',lab:'Lab-based',software:'Software & AI',ag:'Hydroponics & Ag'};
+
+function matches(s){
+  if(theme!=='all' && s.cat!==theme) return false;
+  if(band!=='all'){ if(band==='ms' && !(s.bandCat==='both'||s.bandCat==='ms')) return false;
+                    if(band==='hs' && !(s.bandCat==='both'||s.bandCat==='hs')) return false; }
+  if(q){ const hay=(s.title+' '+s.sector+' '+s.dq+' '+s.looks+' '+s.credit).toLowerCase();
+         if(!hay.includes(q)) return false; }
+  return true;
+}
+function render(){
+  const list=SPRINTS.filter(matches);
+  countEl.textContent=`Showing ${list.length} of ${SPRINTS.length} sprints`;
+  grid.innerHTML='';
+  list.forEach(s=>{
+    const c=document.createElement('div'); c.className='card';
+    c.innerHTML=`<span class="num">${s.num}</span>
+      <div class="tags"><span class="tag ${tagClass[s.cat]}">${tagLabel[s.cat]}</span>
+      <span class="tag t-band">${s.band}</span></div>
+      <h3>${s.title}</h3>
+      <div class="sector">${s.sector}</div>
+      <div class="dq">${s.dq}</div>
+      <div class="open">View sprint →</div>`;
+    c.onclick=()=>openModal(s);
+    grid.appendChild(c);
+  });
+}
+function openModal(s){
+  modal.innerHTML=`<div class="top"><button class="close" onclick="closeModal()">×</button>
+    <span class="num">${s.num}</span>
+    <div class="tags"><span class="tag ${tagClass[s.cat]}">${tagLabel[s.cat]}</span>
+      <span class="tag t-band">Grades ${s.band}</span></div>
+    <h2>${s.title}</h2><div class="sector">${s.sector}</div></div>
+    <div class="body">
+      <h4>The big question</h4>
+      <div class="dqbox">${s.dq}</div>
+      <h4>What this sprint looks like</h4>
+      <p>${s.looks}</p>
+      <h4>Your team</h4>
+      <ul class="roles">${s.roles.map(r=>`<li>${r}</li>`).join('')}</ul>
+      <h4>Credit you can earn</h4>
+      <p>${s.credit}</p>
+      <h4>How it runs</h4>
+      <div class="meta">
+        <span class="pill"><b>6 weeks</b> · 4 cycles a year</span>
+        <span class="pill">You work in a <b>small team</b></span>
+        <span class="pill">You keep a <b>digital portfolio</b> the whole way</span>
+        <span class="pill">You <b>defend your work</b> to a real panel</span>
+      </div>
+    </div>`;
+  overlay.classList.add('show'); document.body.style.overflow='hidden';
+}
+function closeModal(){overlay.classList.remove('show'); document.body.style.overflow='';}
+overlay.onclick=e=>{if(e.target===overlay)closeModal();};
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal();});
+document.getElementById('themeRow').addEventListener('click',e=>{
+  const ch=e.target.closest('.chip'); if(!ch)return;
+  document.querySelectorAll('.chip').forEach(x=>x.classList.remove('active'));
+  ch.classList.add('active'); theme=ch.dataset.theme; render();
+});
+document.getElementById('bandSel').onchange=e=>{band=e.target.value;render();};
+document.getElementById('search').oninput=e=>{q=e.target.value.trim().toLowerCase();render();};
+render();
+</script>
+</body>
+</html>
